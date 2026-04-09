@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}SkyTrace - Dashboard{% endblock %}
+
+{% block body %}
+{% include "dashboard/navbar.html" %}
+
+<div class="page-container">
+    <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Left Column -->
+        <div class="dashboard-main">
+            <!-- Config Sections -->
+            <div class="config-sections">
+                <div class="config-card">
+                    <div class="config-card-header">
+                        <h3>Ethernet configs</h3>
+                        <button class="btn btn-sm btn-outline" onclick="showToast('Add config coming soon')">+ Add</button>
+                    </div>
+                    <div class="config-bars">
+                        {% for c in ethernet_configs %}
+                        <div class="config-bar">
+                            <span class="config-bar-label">{{ c.name }}</span>
+                            <div class="config-bar-track">
+                                <div class="config-bar-fill" style="width: {% cycle '75%' '60%' '90%' %}; background: var(--hpe-teal);"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="config-card">
+                    <div class="config-card-header">
+                        <h3>Fibre channel configs</h3>
+                        <button class="btn btn-sm btn-outline" onclick="showToast('Add config coming soon')">+ Add</button>
+                    </div>
+                    <div class="config-bars">
+                        {% for c in fc_configs %}
+                        <div class="config-bar">
+                            <span class="config-bar-label">{{ c.name }}</span>
+                            <div class="config-bar-track">
+                                <div class="config-bar-fill" style="width: {% cycle '85%' '45%' %}; background: var(--hpe-green);"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- HBA Automation Control Panel -->
+            <div class="card control-panel">
+                <h2 class="card-title">HBA Automation Control Panel</h2>
+                <div class="control-panel-grid">
+                    <div class="control-section">
+                        <h4 class="control-section-title">TEST EXECUTION</h4>
+                        <div class="control-buttons">
+                            <a href="{% url 'run_test' %}" class="btn btn-primary"><span class="btn-icon">▶</span> Run Test</a>
+                            <button class="btn btn-outline" onclick="openExecutionHistoryModal()"><span class="btn-icon">📋</span> View History</button>
+                        </div>
+                    </div>
+                    <div class="control-section">
+                        <h4 class="control-section-title">DATA MANAGEMENT</h4>
+                        <div class="control-buttons">
+                            <a href="{% url 'logs' %}" class="btn btn-primary"><span class="btn-icon">📁</span> View Logs</a>
+                            <button class="btn btn-outline" onclick="showToast('Manage Config coming soon')"><span class="btn-icon">⚙️</span> Manage Config</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <h2 class="section-title">QUICK STATS</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ total_configs }}</div>
+                        <div class="stat-label">TOTAL CONFIGS</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ total_executions }}</div>
+                        <div class="stat-label">TOTAL EXECUTIONS</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ active_users }}</div>
+                        <div class="stat-label">ACTIVE USERS</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="dashboard-sidebar">
+            <div class="card">
+                <h3 class="card-title">Recent actions</h3>
+                <div class="recent-actions-list">
+                    {% for action in recent_actions %}
+                    <div class="recent-action-item">
+                        <span class="action-icon action-icon-{{ action.color }}">
+                            {% if action.icon == "x" %}✕{% elif action.icon == "+" %}+{% else %}✎{% endif %}
+                        </span>
+                        <div class="action-details">
+                            <strong>{{ action.qrf }}</strong>
+                            <span class="action-type">{{ action.type }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Execution History Modal -->
+<div class="modal-overlay" id="executionHistoryModal">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <h2>Execution History: Array_tests - QRF 200 Config 6</h2>
+            <button class="modal-close" onclick="closeModal('executionHistoryModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Log Type</th>
+                        <th>QRF</th>
+                        <th>Config</th>
+                        <th>Script</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Single Script Logs</td><td>200</td><td>6</td><td>Array_tests</td><td>28/11/2025</td><td>22:20:10</td>
+                        <td><button class="btn btn-sm btn-primary">View Logs</button></td>
+                    </tr>
+                    <tr>
+                        <td>Single Script Logs</td><td>200</td><td>6</td><td>Array_tests</td><td>18/11/2025</td><td>14:59:21</td>
+                        <td><button class="btn btn-sm btn-primary">View Logs</button></td>
+                    </tr>
+                    <tr>
+                        <td>Single Script Logs</td><td>200</td><td>6</td><td>Array_tests</td><td>17/11/2025</td><td>19:45:53</td>
+                        <td><button class="btn btn-sm btn-primary">View Logs</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}SkyTrace - Log Files{% endblock %}
+
+{% block body %}
+{% include "dashboard/navbar.html" %}
+
+<div class="page-container">
+    <div class="page-header">
+        <h1 class="page-title">Log Files</h1>
+    </div>
+
+    <div class="card">
+        <div class="card-header-row">
+            <h2 class="card-title">Log Type: Single Script Logs</h2>
+
+            <div class="log-actions-bar">
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline dropdown-toggle" onclick="toggleDropdown(this)">
+                        ACTIONS <span class="caret">▾</span>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item" onclick="deleteSelectedLogs()">Delete</a>
+                    </div>
+                </div>
+                <span class="selected-count">0 selected</span>
+            </div>
+        </div>
+
+        <!-- ✅ UPLOAD FORM -->
+        <form method="POST" enctype="multipart/form-data" style="margin-bottom: 15px;">
+            {% csrf_token %}
+            <input type="file" name="log_file" required>
+            <input type="number" name="qrf" placeholder="QRF" required>
+            <input type="number" name="config" placeholder="Config" required>
+            <input type="text" name="script" placeholder="Script Name" required>
+            <button type="submit" class="btn btn-primary btn-sm">Upload Log</button>
+        </form>
+
+        <table class="data-table" id="logsTable">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll" onclick="toggleSelectAll()"></th>
+                    <th>QRF</th>
+                    <th>CONFIG</th>
+                    <th>SCRIPT</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td><input type="checkbox" class="row-checkbox" value="{{ log.id }}"></td>
+                    <td>{{ log.qrf }}</td>
+                    <td>{{ log.config }}</td>
+                    <td>{{ log.script }} ({{ log.count }})</td>
+                    <td>
+                        <a href="/api/log-preview/{{ log.id }}/" target="_blank">
+                            <button class="btn btn-sm btn-primary">
+                                View Logs
+                            </button>
+                        </a>
+                        
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            {% for p in page_range %}
+            <a href="?page={{ p }}" class="btn btn-sm {% if p == page %}btn-primary{% else %}btn-outline{% endif %}">
+                {{ p }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="logPreviewModal">
+    <div class="modal modal-lg">
+        <div class="modal-header">
+            <h2>Log Preview</h2>
+            <button class="modal-close" onclick="closeModal('logPreviewModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="logPreviewContent" style="overflow:auto; max-height:400px;"></div>
+        </div>
+    </div>
+</div>
+<script>
+    function deleteSelectedLogs() {
+        let checkboxes = document.querySelectorAll('.row-checkbox:checked');
+        let ids = [];
+    
+        checkboxes.forEach(cb => {
+            ids.push(parseInt(cb.value));
+        });
+    
+        if (ids.length === 0) {
+            alert("Please select at least one row");
+            return;
+        }
+    
+        fetch('/delete-logs/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ ids: ids })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert("Deleted successfully");
+                location.reload();   // refresh page
+            }
+        })
+        .catch(error => {
+            console.error(error);
+            alert("Error deleting logs");
+        });
+    }
+    </script>
+
+
+    </script>
+
+
+    <script>
+        function openLogPreviewModal(logId) {
+            fetch('/api/log-preview/' + logId + '/')
+            .then(response => response.json())
+            .then(data => {
+        
+                let content = data.content;
+        
+                if (!content) {
+                    document.getElementById('logPreviewContent').innerHTML = "No content found";
+                    document.getElementById('logPreviewModal').style.display = 'block';
+                    return;
+                }
+        
+                let rows = content.split('\n');
+                let html = "";
+        
+                rows.forEach((row, index) => {
+                    if (row.trim() === "") return;
+        
+                    let cols = row.split(',');
+        
+                    html += `<div style="display:flex; border-bottom:1px solid #ccc;">`;
+        
+                    cols.forEach(col => {
+                        html += `
+                            <div style="
+                                flex:1;
+                                padding:6px;
+                                font-family:monospace;
+                                border-right:1px solid #eee;
+                                word-break:break-word;
+                            ">
+                                ${col}
+                            </div>
+                        `;
+                    });
+        
+                    html += `</div>`;
+                });
+        
+                document.getElementById('logPreviewContent').innerHTML = html;
+                document.getElementById('logPreviewModal').style.display = 'block';
+            });
+        }
+        </script>
+
+{% endblock %}

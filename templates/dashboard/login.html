@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}SkyTrace - Login{% endblock %}
+
+{% block body %}
+<div class="login-page">
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="hpe-logo">
+                <div class="hpe-logo-mark"></div>
+                <span class="hpe-logo-text">HPE</span>
+            </div>
+            <h1 class="login-title">SKYTRACE</h1>
+        </div>
+        <p class="login-subtitle">Please sign in to your account</p>
+
+        {% if messages %}
+        <div class="alert alert-danger">
+            {% for message in messages %}
+            <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" name="username" class="form-control" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">LOG IN</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
