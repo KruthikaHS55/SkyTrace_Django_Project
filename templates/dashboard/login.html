@@ -1,39 +1,42 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}SkyTrace - Login{% endblock %}
+
+{% block title %}SkyTrace Login{% endblock %}
 
 {% block body %}
-<div class="login-page">
-    <div class="login-card">
-        <div class="login-logo">
-            <div class="hpe-logo">
-                <div class="hpe-logo-mark"></div>
-                <span class="hpe-logo-text">HPE</span>
-            </div>
-            <h1 class="login-title">SKYTRACE</h1>
-        </div>
-        <p class="login-subtitle">Please sign in to your account</p>
 
-        {% if messages %}
-        <div class="alert alert-danger">
-            {% for message in messages %}
+<div class="bg"></div>
+
+<div class="login-container">
+<!-- Logo -->
+<img src="{% static 'images/hpe-logo.svg' %}" class="logo">
+
+<h1>SKYTRACE</h1>
+<p class="subtitle">Please sign in to your account</p>
+
+{% if messages %}
+    <div class="error">
+        {% for message in messages %}
             <p>{{ message }}</p>
-            {% endfor %}
-        </div>
-        {% endif %}
-
-        <form method="post" action="{% url 'login' %}">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="username">Username:</label>
-                <input type="text" id="username" name="username" class="form-control" required autofocus>
-            </div>
-            <div class="form-group">
-                <label for="password">Password:</label>
-                <input type="password" id="password" name="password" class="form-control" required>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">LOG IN</button>
-        </form>
+        {% endfor %}
     </div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="input-group">
+        <label>Username:</label>
+        <input type="text" name="username" required>
+    </div>
+
+    <div class="input-group">
+        <label>Password:</label>
+        <input type="password" name="password" required>
+    </div>
+
+    <button type="submit">LOG IN</button>
+</form>
 </div>
+
 {% endblock %}
