@@ -1,24 +1,41 @@
 {% load static %}
+
 <nav class="navbar">
-    <div class="navbar-brand">
-        <div class="hpe-logo hpe-logo-light">
-            <div class="hpe-logo-mark"></div>
-            <span class="hpe-logo-text">HPE</span>
-        </div>
-        <span class="navbar-app-name">SKYTRACE</span>
-    </div>
-    <div class="navbar-menu">
-        <a href="{% url 'dashboard' %}" class="navbar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
-        <a href="{% url 'logs' %}" class="navbar-link {% if request.resolver_match.url_name == 'logs' %}active{% endif %}">Log Files</a>
-        <a href="{% url 'run_test' %}" class="navbar-link {% if request.resolver_match.url_name == 'run_test' %}active{% endif %}">Run Test</a>
-        <a href="{% url 'change_password' %}" class="navbar-link {% if request.resolver_match.url_name == 'change_password' %}active{% endif %}">Change Password</a>
-    </div>
-    <div class="navbar-user">
-        <span class="navbar-welcome">Welcome, {{ request.user.get_full_name|default:request.user.username }}.</span>
-        <a href="{% url 'logout' %}" class="navbar-link navbar-logout">Log Out</a>
-    </div>
-    <button class="navbar-toggle" onclick="toggleMobileMenu()">☰</button>
+
+```
+<!-- BRAND -->
+<div class="navbar-brand">
+    <!-- HPE Logo Image -->
+    <img src="{% static 'images/hpe-logo.svg' %}" class="navbar-logo">
+
+    <!-- App Name -->
+    <span class="navbar-app-name">SKYTRACE</span>
+</div>
+
+<!-- MENU -->
+<div class="navbar-menu">
+    <a href="{% url 'dashboard' %}" class="navbar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{% url 'logs' %}" class="navbar-link {% if request.resolver_match.url_name == 'logs' %}active{% endif %}">Log Files</a>
+    <a href="{% url 'run_test' %}" class="navbar-link {% if request.resolver_match.url_name == 'run_test' %}active{% endif %}">Run Test</a>
+    <a href="{% url 'change_password' %}" class="navbar-link {% if request.resolver_match.url_name == 'change_password' %}active{% endif %}">Change Password</a>
+</div>
+
+<!-- USER -->
+<div class="navbar-user">
+    <span class="navbar-welcome">
+        Welcome, {{ request.user.get_full_name|default:request.user.username }}.
+    </span>
+    <a href="{% url 'logout' %}" class="navbar-link navbar-logout">Log Out</a>
+</div>
+
+<!-- MOBILE -->
+<button class="navbar-toggle" onclick="toggleMobileMenu()">☰</button>
+```
+
 </nav>
+
+<!-- MOBILE MENU -->
+
 <div class="navbar-mobile-menu" id="mobileMenu">
     <a href="{% url 'dashboard' %}" class="navbar-link">Dashboard</a>
     <a href="{% url 'logs' %}" class="navbar-link">Log Files</a>

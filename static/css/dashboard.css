@@ -471,3 +471,16 @@ body { font-family: var(--hpe-font); background: var(--hpe-bg); color: var(--hpe
     .radio-group { grid-template-columns: 1fr; }
     .prereq-summary-cards { grid-template-columns: 1fr; }
 }
+
+/* Logo image */
+.navbar-logo {
+    height: 28px;
+    margin-right: 10px;
+}
+
+/* Align logo + text */
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
